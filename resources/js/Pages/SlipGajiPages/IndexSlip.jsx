@@ -14,16 +14,37 @@ import { FaRegCalendarAlt } from "react-icons/fa";
 import { BiSolidCloudDownload } from "react-icons/bi";
 
 export default function IndexSlip(props) {
-  const { data, setData, post, get, errors } = useForm({
+  const {
+    data: managementData,
+    setData: setManagementData,
+    get: managementGet,
+  } = useForm({
     mitra: null,
     bulan: null,
     route: "",
-    file: "",
+  });
+  const {
+    data: importData,
+    setData: setImportData,
+    processing: importProcessing,
+    post: importPost,
+    errors: importErrors,
+  } = useForm({
+    mitra: null,
+    file: null,
   });
   const { flash } = usePage().props;
+  const lastToast = useRef("");
+
+  const showToast = (type, message) => {
+    if (!message || lastToast.current === `${type}:${message}`) return;
+    lastToast.current = `${type}:${message}`;
+    toast[type](message, { theme: "colored" });
+  };
+
   useEffect(() => {
-    if (flash?.success) toast.success(flash.success, { theme: "colored" });
-    if (flash?.error) toast.error(flash.error, { theme: "colored" });
+    showToast("success", flash?.success);
+    showToast("error", flash?.error);
   }, [flash]);
   const [searchTerm, setSearchTerm] = useState("");
   const [isDragging, setIsDragging] = useState(false);
@@ -44,16 +65,22 @@ export default function IndexSlip(props) {
     "November",
     "Desember",
   ];
-  const selectedMonth = data.bulan?.split("-")[1];
-  const selectedYear = data.bulan?.split("-")[0];
-  const [mitraSearch, setMitraSearch] = useState("");
-  const [mitraOpen, setMitraOpen] = useState(false);
-  const mitraRef = useRef(null);
+  const selectedMonth = managementData.bulan?.split("-")[1];
+  const selectedYear = managementData.bulan?.split("-")[0];
+  const [importMitraSearch, setImportMitraSearch] = useState("");
+  const [managementMitraSearch, setManagementMitraSearch] = useState("");
+  const [importMitraOpen, setImportMitraOpen] = useState(false);
+  const [managementMitraOpen, setManagementMitraOpen] = useState(false);
+  const importMitraRef = useRef(null);
+  const managementMitraRef = useRef(null);
   const monthPickerRef = useRef(null);
 
   useEffect(() => {
     const closePickers = (event) => {
-      if (!mitraRef.current?.contains(event.target)) setMitraOpen(false);
+      if (!importMitraRef.current?.contains(event.target))
+        setImportMitraOpen(false);
+      if (!managementMitraRef.current?.contains(event.target))
+        setManagementMitraOpen(false);
       if (!monthPickerRef.current?.contains(event.target))
         setMonthPickerOpen(false);
     };
@@ -69,7 +96,7 @@ export default function IndexSlip(props) {
       return;
     }
     setSelectedFile(file);
-    setData("file", file);
+    setImportData("file", file);
   };
 
   const handleDrop = (event) => {
@@ -101,19 +128,19 @@ export default function IndexSlip(props) {
 
   const create = (e) => {
     e.preventDefault();
-    if (data.route == "create") {
-      get(route("slip-gaji.create"));
-    } else if (data.route == "edit") {
-      get(
+    if (managementData.route == "create") {
+      managementGet(route("slip-gaji.create"));
+    } else if (managementData.route == "edit") {
+      managementGet(
         route("editSlip", {
-          month: data.bulan,
-          mitra: data.mitra,
+          month: managementData.bulan,
+          mitra: managementData.mitra,
         }),
       );
-    } else if (data.route == "download") {
+    } else if (managementData.route == "download") {
       // get(route("downSlip"))
       window.open(
-        `/slipgaji/data_download?mitra=${data.mitra}&bulan=${data.bulan}&route=download&file=`,
+        `/slipgaji/data_download?mitra=${managementData.mitra}&bulan=${managementData.bulan}&route=download&file=`,
         "_blank",
       );
       // exportDownload()
@@ -123,25 +150,35 @@ export default function IndexSlip(props) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    post(
-      "slipgaji/import",
-      { ...data, file: data.file },
-      {
-        forceFormData: true,
-        preserveScroll: true,
+    importPost(route("importe.slipe"), {
+      forceFormData: true,
+      preserveScroll: true,
+      onSuccess: (page) => {
+        showToast("success", "Slip Gaji Berhasil Di Import !");
+        showToast("error", page.props.flash?.error);
       },
-    );
+      onError: (errors) => {
+        const message = errors.file ?? errors.mitra ?? errors.message;
+        showToast(
+          "error",
+          message || "Import gagal. Periksa data yang diunggah.",
+        );
+      },
+    });
   };
 
-  // console.log("mitra :",data.mitra == null, "bulan:", data.bulan == null)
+  // console.log("mitra :",data.mitra == null, "bulan:", managementData.bulan == null)
 
   const download = async () => {
-    if (data.mitra == 0 || (data.mitra == null && data.bulan == null)) {
-      toast.error("Mitra & Bulan Cannot Be Empty !", {
+    if (
+      managementData.mitra == 0 ||
+      (managementData.mitra == null && managementData.bulan == null)
+    ) {
+      toast.error("Mitra dan bulan wajib dipilih.", {
         theme: "colored",
       });
     } else {
-      fetch(route("download.template", data), {
+      fetch(route("download.template", managementData), {
         method: "GET",
         headers: {
           Accept:
@@ -196,11 +233,11 @@ export default function IndexSlip(props) {
             />
           </div>
         </div>
-        <div className="m-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        <div className="mx-4 my-4 grid min-w-0 grid-cols-1 gap-4 sm:mx-5 lg:mx-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <form
             onSubmit={handleSubmit}
             encType="multipart/form-data"
-            className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
           >
             <p className="mb-1 font-semibold text-slate-800">
               Import slip gaji
@@ -208,11 +245,66 @@ export default function IndexSlip(props) {
             <p className="mb-4 text-xs text-slate-500">
               Gunakan file Excel sesuai template.
             </p>
-            <div className="form-group flex flex-col gap-3 sm:flex-row sm:items-end">
-              <span className="flex flex-col">
+            <div>
+              <label className="required mb-1 flex h-5 items-center text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Pilih Mitra
+              </label>
+              <div ref={importMitraRef} className="relative mb-2">
+                <input
+                  value={importMitraSearch}
+                  onChange={(e) => {
+                    setImportMitraSearch(e.target.value);
+                    setImportData("mitra", null);
+                    setImportMitraOpen(true);
+                  }}
+                  onFocus={() => setImportMitraOpen(true)}
+                  placeholder="Cari mitra..."
+                  className="input input-bordered input-sm w-full rounded-lg border-slate-300 bg-white text-xs shadow-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200"
+                  required={!importData.mitra}
+                />
+                {importMitraOpen && (
+                  <div className="absolute z-30 mt-1 max-h-48 w-full overflow-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+                    {props.mitra.filter((mit) =>
+                      mit?.client?.name
+                        ?.toLowerCase()
+                        .includes(importMitraSearch.toLowerCase()),
+                    ).length > 0 ? (
+                      props.mitra
+                        .filter((mit) =>
+                          mit?.client?.name
+                            ?.toLowerCase()
+                            .includes(importMitraSearch.toLowerCase()),
+                        )
+                        .map((mit) => (
+                          <button
+                            type="button"
+                            key={mit.id}
+                            onClick={() => {
+                              setImportData("mitra", mit.id);
+                              setImportMitraSearch(mit?.client?.name ?? "");
+                              setImportMitraOpen(false);
+                            }}
+                            className="block w-full rounded-md px-3 py-2 text-left text-xs hover:bg-orange-50"
+                          >
+                            {mit?.client?.name}
+                          </button>
+                        ))
+                    ) : (
+                      <p className="px-3 py-2 text-xs text-slate-500">
+                        Mitra tidak ditemukan.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="flex w-full min-w-0 flex-col gap-4 xl:flex-row xl:items-end">
+              {/* File Excel */}
+              <div className="flex min-w-0 flex-1 flex-col">
                 <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
                   File Excel
                 </label>
+
                 <label
                   htmlFor="file"
                   onDragOver={(e) => {
@@ -221,20 +313,28 @@ export default function IndexSlip(props) {
                   }}
                   onDragLeave={() => setIsDragging(false)}
                   onDrop={handleDrop}
-                  className={`flex min-h-[6.5rem] cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-4 py-4 text-center transition-colors ${isDragging ? "border-orange-600 bg-orange-50" : "border-slate-300 hover:border-orange-500 hover:bg-orange-50/50"}`}
+                  className={`flex min-h-28 w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-4 py-3 text-center transition-colors ${
+                    isDragging
+                      ? "border-orange-600 bg-orange-50"
+                      : "border-slate-300 hover:border-orange-500 hover:bg-orange-50/50"
+                  }`}
                 >
                   <FaFileUpload className="mb-1 text-xl text-orange-600" />
+
                   <span className="text-sm font-semibold text-slate-700">
                     Tarik file ke sini atau klik
                   </span>
+
                   <span className="text-xs text-slate-500">
                     .xls, .xlsx, .csv
                   </span>
+
                   {selectedFile && (
                     <span className="mt-1 max-w-full truncate text-xs text-emerald-700">
                       {selectedFile.name}
                     </span>
                   )}
+
                   <input
                     type="file"
                     id="file"
@@ -243,26 +343,42 @@ export default function IndexSlip(props) {
                     onChange={(e) => chooseFile(e.target.files[0])}
                   />
                 </label>
-              </span>
-              <span className="flex flex-col gap-2">
+              </div>
+
+              {/* Action */}
+              <div className="flex w-full flex-col gap-2 xl:w-32 xl:shrink-0">
+                <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Action
+                </label>
+
                 <button
                   type="submit"
-                  className="btn btn-md flex rounded-lg border-0 bg-emerald-600 text-white hover:bg-emerald-700"
+                  disabled={importProcessing}
+                  className="btn btn-md w-full rounded-lg border-0 bg-emerald-600 text-white hover:bg-emerald-700 disabled:bg-slate-200"
                 >
-                  <FaFileUpload className="text-lg" />
-                  <span>Import</span>
+                  {importProcessing ? (
+                    <span className="loading loading-spinner loading-md" />
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      <FaFileUpload className="text-lg" />
+                      Import
+                    </span>
+                  )}
                 </button>
+
                 <button
                   type="button"
                   onClick={() => download()}
-                  className="btn btn-md rounded-lg border-0 bg-orange-500 text-white hover:bg-orange-600"
+                  className="btn btn-md w-full rounded-lg border-0 bg-orange-500 text-white hover:bg-orange-600"
                 >
                   <BiSolidCloudDownload className="text-lg" />
-                  <span>Download template</span>
+                  Template
                 </button>
-              </span>
+              </div>
             </div>
-            {errors.file && <span className="text-red-500">{errors.file}</span>}
+            {importErrors.file && (
+              <span className="text-red-500">{importErrors.file}</span>
+            )}
           </form>
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <p className="mb-1 font-semibold text-slate-800">
@@ -273,46 +389,48 @@ export default function IndexSlip(props) {
             </p>
             <form
               onSubmit={create}
-              className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1.4fr_auto]"
+              className="grid min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_auto]"
             >
               <div>
                 <label className="required mb-1 flex h-5 items-center text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Pilih Mitra
                 </label>
-                <div ref={mitraRef} className="relative">
+                <div ref={managementMitraRef} className="relative">
                   <input
-                    value={mitraSearch}
+                    value={managementMitraSearch}
                     onChange={(e) => {
-                      setMitraSearch(e.target.value);
-                      setData("mitra", null);
-                      setMitraOpen(true);
+                      setManagementMitraSearch(e.target.value);
+                      setManagementData("mitra", null);
+                      setManagementMitraOpen(true);
                     }}
-                    onFocus={() => setMitraOpen(true)}
+                    onFocus={() => setManagementMitraOpen(true)}
                     placeholder="Cari mitra..."
                     className="input input-bordered input-sm w-full rounded-lg border-slate-300 bg-white text-xs shadow-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200"
-                    required={!data.mitra}
+                    required={!managementData.mitra}
                   />
-                  {mitraOpen && (
+                  {managementMitraOpen && (
                     <div className="absolute z-30 mt-1 max-h-48 w-full overflow-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
                       {props.mitra.filter((mit) =>
                         mit?.client?.name
                           ?.toLowerCase()
-                          .includes(mitraSearch.toLowerCase()),
+                          .includes(managementMitraSearch.toLowerCase()),
                       ).length > 0 ? (
                         props.mitra
                           .filter((mit) =>
                             mit?.client?.name
                               ?.toLowerCase()
-                              .includes(mitraSearch.toLowerCase()),
+                              .includes(managementMitraSearch.toLowerCase()),
                           )
                           .map((mit) => (
                             <button
                               type="button"
                               key={mit.id}
                               onClick={() => {
-                                setData("mitra", mit.id);
-                                setMitraSearch(mit?.client?.name ?? "");
-                                setMitraOpen(false);
+                                setManagementData("mitra", mit.id);
+                                setManagementMitraSearch(
+                                  mit?.client?.name ?? "",
+                                );
+                                setManagementMitraOpen(false);
                               }}
                               className="block w-full rounded-md px-3 py-2 text-left text-xs hover:bg-orange-50"
                             >
@@ -346,10 +464,12 @@ export default function IndexSlip(props) {
                   >
                     <span
                       className={
-                        data.bulan ? "text-slate-700" : "text-slate-400"
+                        managementData.bulan
+                          ? "text-slate-700"
+                          : "text-slate-400"
                       }
                     >
-                      {data.bulan
+                      {managementData.bulan
                         ? `${monthNames[Number(selectedMonth) - 1]} ${selectedYear}`
                         : "Pilih bulan"}
                     </span>
@@ -390,10 +510,10 @@ export default function IndexSlip(props) {
                               type="button"
                               key={month}
                               onClick={() => {
-                                setData("bulan", value);
+                                setManagementData("bulan", value);
                                 setMonthPickerOpen(false);
                               }}
-                              className={`btn btn-xs ${data.bulan === value ? "btn-warning" : "btn-ghost"}`}
+                              className={`btn btn-xs ${managementData.bulan === value ? "btn-warning" : "btn-ghost"}`}
                             >
                               {month.slice(0, 3)}
                             </button>
@@ -405,7 +525,7 @@ export default function IndexSlip(props) {
                   <input
                     type="text"
                     tabIndex={-1}
-                    value={data.bulan || ""}
+                    value={managementData.bulan || ""}
                     onChange={() => {}}
                     required
                     className="sr-only"
@@ -414,56 +534,43 @@ export default function IndexSlip(props) {
                   {/* <p className="mt-1 text-[11px] text-slate-400">Pilih periode pembayaran slip gaji.</p> */}
                 </div>
               </div>
-              <div>
+              <div className="min-w-0">
                 <label className="required mb-1 flex h-5 items-center text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Pilih Aksi
                 </label>
-                <div className="flex items-center gap-x-1">
-                  <div className="flex gap-1 items-center">
-                    <input
-                      type="radio"
-                      id="create"
-                      name="aksi"
-                      value="create"
-                      className="radio radio-sm"
-                      onClick={(e) => setData("route", e.target.value)}
-                    />
-                    <label htmlFor="create" className="label text-sm">
-                      Create
+
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  {[
+                    { id: "create", label: "Create" },
+                    { id: "edit", label: "Edit" },
+                    { id: "download", label: "Download" },
+                  ].map((action) => (
+                    <label
+                      key={action.id}
+                      htmlFor={action.id}
+                      className="flex cursor-pointer items-center gap-1.5"
+                    >
+                      <input
+                        type="radio"
+                        id={action.id}
+                        name="aksi"
+                        value={action.id}
+                        className="radio radio-sm"
+                        checked={managementData.route === action.id}
+                        onChange={(e) =>
+                          setManagementData("route", e.target.value)
+                        }
+                      />
+
+                      <span className="text-sm">{action.label}</span>
                     </label>
-                  </div>
-                  <div className="flex gap-1 items-center">
-                    <input
-                      type="radio"
-                      id="edit"
-                      name="aksi"
-                      value="edit"
-                      className="radio radio-sm"
-                      onClick={(e) => setData("route", e.target.value)}
-                    />
-                    <label htmlFor="edit" className="label text-sm">
-                      Edit
-                    </label>
-                  </div>
-                  <div className="flex gap-1 items-center">
-                    <input
-                      type="radio"
-                      id="download"
-                      name="aksi"
-                      value="download"
-                      className="radio radio-sm"
-                      onClick={(e) => setData("route", e.target.value)}
-                    />
-                    <label htmlFor="download" className="label text-sm">
-                      Download
-                    </label>
-                  </div>
+                  ))}
                 </div>
               </div>
-              <div className="flex items-end mx-5 h-full">
+              <div className="flex w-full items-end xl:w-auto">
                 <button
                   type="submit"
-                  className="btn btn-md rounded-lg border-0 bg-orange-600 text-white hover:bg-orange-700"
+                  className="btn btn-md w-full rounded-lg border-0 bg-orange-600 text-white hover:bg-orange-700 xl:w-auto"
                 >
                   Submit
                 </button>

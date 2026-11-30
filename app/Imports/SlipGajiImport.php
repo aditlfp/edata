@@ -33,11 +33,23 @@ class SlipGajiImport implements ToModel, WithHeadingRow, WithBatchInserts, WithC
         if (empty($row['pokok'])) {
             return null;
         }
-        $bulan = $row['bulan_tahun'];
-        if (preg_match('/^\d{2}-\d{4}$/', $bulan)) {
-            $bulan = Carbon::createFromFormat('m-Y', $bulan)->format('Y-m');
+
+        $name = trim((string) ($row['karyawan'] ?? ''));
+        if ($name === '') {
+            throw new RuntimeException('Nama karyawan wajib diisi.');
         }
-        $name = $row['karyawan'] ?? '';
+
+        $bulan = $row['bulan_tahun'] ?? null;
+        if (!$bulan) {
+            throw new RuntimeException("Bulan slip untuk karyawan {$name} wajib diisi.");
+        }
+        if (preg_match('/^\d{2}-\d{4}$/', $bulan)) {
+            try {
+                $bulan = Carbon::createFromFormat('m-Y', $bulan)->format('Y-m');
+            } catch (\Throwable) {
+                throw new RuntimeException("Format bulan untuk karyawan {$name} tidak valid. Gunakan MM-YYYY.");
+            }
+        }
         $user = User::where('nama_lengkap', $name)->where('kerjasama_id', $this->clientId)->first();
         $employee = DB::connection('mysql')->table('employes')->where('client_id', $this->clientId)->where('name', $name)->exists();
         $in = DB::connection('mysql2connection')
@@ -46,16 +58,18 @@ class SlipGajiImport implements ToModel, WithHeadingRow, WithBatchInserts, WithC
             ->where('fullname', $name)
             ->whereDate('date_in', '<=', Carbon::parse($bulan . '-01')->endOfMonth())
             ->exists();
-        $out = $user && DB::connection('mysql2connection')->table('person_outs')->where('user_id', $user->id)->exists();
+        if (!$user) {
+            throw new RuntimeException("Karyawan {$name} tidak ditemukan pada mitra yang dipilih.");
+        }
+
+        $out = DB::connection('mysql2connection')->table('person_outs')->where('user_id', $user->id)->exists();
 
         if ($out) {
             SlipGaji::where('karyawan', $name)->where('bulan_tahun', $bulan)->delete();
             return null;
         }
-        if ($user->kerjasama_id != 1) {
-            if (!$employee || !$in) {
-                throw new RuntimeException("Karyawan {$name} tidak valid untuk mitra/periode ini.");
-            }
+        if ($user->kerjasama_id != 1 && (!$employee || !$in)) {
+            throw new RuntimeException("Karyawan {$name} tidak valid untuk mitra/periode ini.");
         }
         if (SlipGaji::where('user_id', $user->id)->where('bulan_tahun', $bulan)->exists()) {
             throw new RuntimeException("Slip {$name} untuk bulan {$bulan} sudah ada.");

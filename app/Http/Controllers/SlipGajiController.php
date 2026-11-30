@@ -22,6 +22,7 @@ use Dompdf\Dompdf;
 use Dompdf\Options;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 class SlipGajiController extends Controller
 {
@@ -117,7 +118,7 @@ class SlipGajiController extends Controller
         }
 
         // dd($request->all(), $slip);
-        return redirect()->route('slip-gaji.index')->with('success', 'Data saved successfully!');
+        return redirect()->route('slip-gaji.index')->with('success', 'Data slip gaji berhasil disimpan.');
     }
 
 
@@ -177,20 +178,35 @@ class SlipGajiController extends Controller
     public function import(Request $request)
     {
 
-        $request->validate([
-            'file' => 'required|mimes:xls,xlsx,csv',
-            'mitra' => 'required|integer',
-        ]);
+        $request->validate(
+            [
+                'file' => 'required|mimes:xls,xlsx,csv',
+                'mitra' => 'required|integer',
+            ],
+            [
+                'file.required' => 'File Excel atau CSV wajib dipilih.',
+                'file.mimes' => 'File harus berformat XLS, XLSX, atau CSV.',
+                'mitra.required' => 'Mitra wajib dipilih.',
+                'mitra.integer' => 'Mitra yang dipilih tidak valid.',
+            ],
+        );
 
         // dd($request->file('file'));
         $file = $request->file('file');
 
 
         try {
-            Excel::import(new SlipGajiImport((int) $request->mitra), $file);
+            DB::transaction(function () use ($request, $file): void {
+                Excel::import(new SlipGajiImport((int) $request->mitra), $file);
+            });
         } catch (\Throwable $e) {
             report($e);
-            return redirect()->back()->with('error', 'Import gagal: ' . $e->getMessage());
+
+            $message = $e instanceof \RuntimeException
+                ? $e->getMessage()
+                : 'File gagal diimpor. Periksa format dan isi file Excel.';
+
+            return redirect()->back()->with('error', "Import gagal: {$message}");
         }
 
         return redirect()->back()->with('success', 'Import slip gaji berhasil.');

@@ -2,7 +2,7 @@ import ReactDOMServer from "react-dom/server";
 import { createInertiaApp } from "@inertiajs/react";
 import createServer from "@inertiajs/react/server";
 import { jsx } from "react/jsx-runtime";
-//#region node_modules/laravel-vite-plugin/inertia-helpers/index.js
+// node_modules/laravel-vite-plugin/inertia-helpers/index.js
 async function resolvePageComponent(path, pages) {
 	for (const p of Array.isArray(path) ? path : [path]) {
 		const page = pages[p];
@@ -11,8 +11,7 @@ async function resolvePageComponent(path, pages) {
 	}
 	throw new Error(`Page not found: ${path}`);
 }
-//#endregion
-//#region vendor/tightenco/ziggy/dist/index.esm.js
+// vendor/tightenco/ziggy/dist/index.esm.js
 function t(t, e) {
 	for (var n = 0; n < e.length; n++) {
 		var r = e[n];
@@ -675,51 +674,50 @@ function B(t, e, n, r) {
 	var o = new z(t, e, n, r);
 	return t ? o.toString() : o;
 }
-//#endregion
-//#region resources/js/ssr.jsx
-var appName = "SAC-DataCenter";
+// resources/js/ssr.jsx
+var appName = "Laravel";
 createServer((page) => createInertiaApp({
 	page,
 	render: ReactDOMServer.renderToString,
 	title: (title) => `${title} - ${appName}`,
 	resolve: (name) => resolvePageComponent(`./Pages/${name}.jsx`, /* #__PURE__ */ Object.assign({
-		"./Pages/Admin/Component/Fillable.jsx": () => import("./assets/Fillable-MAU4Z2vF.js"),
-		"./Pages/Admin/Component/Footer.jsx": () => import("./assets/Footer-D9aFMhn6.js").then((n) => n.n),
-		"./Pages/Admin/Component/HeadNavigation.jsx": () => import("./assets/HeadNavigation-BGim9v2x.js"),
-		"./Pages/Admin/Component/Modal.jsx": () => import("./assets/Modal-C987QnwO.js"),
-		"./Pages/Admin/Component/MyDocument.jsx": () => import("./assets/MyDocument-D7vk_eq2.js"),
-		"./Pages/Admin/Component/Readable.jsx": () => import("./assets/Readable-nL-gOOAO.js"),
-		"./Pages/Admin/Component/Sidebar.jsx": () => import("./assets/Sidebar-CbFTWmXA.js").then((n) => n.n),
-		"./Pages/Admin/Dashboard/Index.jsx": () => import("./assets/Index-jp8IkfsV.js"),
-		"./Pages/Auth/ConfirmPassword.jsx": () => import("./assets/ConfirmPassword-BfClX0My.js"),
-		"./Pages/Auth/ForgotPassword.jsx": () => import("./assets/ForgotPassword-DcXi1vv3.js"),
-		"./Pages/Auth/Login.jsx": () => import("./assets/Login-CvpXuLHv.js"),
-		"./Pages/Auth/Register.jsx": () => import("./assets/Register-CuDQLfBj.js"),
-		"./Pages/Auth/ResetPassword.jsx": () => import("./assets/ResetPassword-BJpm8a_i.js"),
-		"./Pages/Auth/VerifyEmail.jsx": () => import("./assets/VerifyEmail-BAvY7xma.js"),
-		"./Pages/CareerPage/CreateCareer.jsx": () => import("./assets/CreateCareer-CuYhvSkO.js"),
-		"./Pages/CareerPage/EditCareer.jsx": () => import("./assets/EditCareer-DEPSvWiA.js"),
-		"./Pages/CareerPage/IndexCareer.jsx": () => import("./assets/IndexCareer-Dph1zYEj.js"),
-		"./Pages/CareerPage/ShowEmployeCareer.jsx": () => import("./assets/ShowEmployeCareer-CFBhGT1j.js"),
-		"./Pages/Dashboard.jsx": () => import("./assets/Dashboard-CxHb1Pq6.js"),
-		"./Pages/EmployePages/CreateEmploye.jsx": () => import("./assets/CreateEmploye-Du31SFpi.js"),
-		"./Pages/EmployePages/EditEmploye.jsx": () => import("./assets/EditEmploye-Bb3z1gSs.js"),
-		"./Pages/EmployePages/IndexEmploye.jsx": () => import("./assets/IndexEmploye-CYZLhmmx.js"),
-		"./Pages/EmployePages/PrintEmploye.jsx": () => import("./assets/PrintEmploye-CUnpotb9.js"),
-		"./Pages/EmployePages/ShowEmploye.jsx": () => import("./assets/ShowEmploye-XAYUbhDI.js"),
-		"./Pages/PGJ_Kontrak/CreateKontrak.jsx": () => import("./assets/CreateKontrak-BEyYfpi_.js"),
-		"./Pages/PGJ_Kontrak/EditKontrak.jsx": () => import("./assets/EditKontrak-Dc7f6cnf.js"),
-		"./Pages/PGJ_Kontrak/IndexKontrak.jsx": () => import("./assets/IndexKontrak-BRbwmoHA.js"),
-		"./Pages/PGJ_Kontrak/ShowKontrak.jsx": () => import("./assets/ShowKontrak-BmR365BM.js"),
-		"./Pages/Profile/Edit.jsx": () => import("./assets/Edit-DOgEzjJc.js"),
-		"./Pages/Profile/Partials/DeleteUserForm.jsx": () => import("./assets/DeleteUserForm-DjIW0qR8.js"),
-		"./Pages/Profile/Partials/UpdatePasswordForm.jsx": () => import("./assets/UpdatePasswordForm-BQlM5M_C.js"),
-		"./Pages/Profile/Partials/UpdateProfileInformationForm.jsx": () => import("./assets/UpdateProfileInformationForm-CTt7Lu2e.js"),
-		"./Pages/SlipGajiPages/CreateSlip.jsx": () => import("./assets/CreateSlip-BzIqM0Ez.js"),
-		"./Pages/SlipGajiPages/EditSlip.jsx": () => import("./assets/EditSlip-CPeXZzB9.js"),
-		"./Pages/SlipGajiPages/ExportSlip.jsx": () => import("./assets/ExportSlip-DiNcg7lF.js"),
-		"./Pages/SlipGajiPages/IndexSlip.jsx": () => import("./assets/IndexSlip--5o4XySn.js"),
-		"./Pages/Welcome.jsx": () => import("./assets/Welcome-BgQtbcBQ.js")
+		"./Pages/Admin/Component/Fillable.jsx": () => import("./assets/Fillable-BBJCtWIY.js"),
+		"./Pages/Admin/Component/Footer.jsx": () => import("./assets/Footer-D2EtU7ot.js").then((n) => n.n),
+		"./Pages/Admin/Component/HeadNavigation.jsx": () => import("./assets/HeadNavigation-Bo4Lx4Z4.js"),
+		"./Pages/Admin/Component/Modal.jsx": () => import("./assets/Modal-BQzWwaR0.js"),
+		"./Pages/Admin/Component/MyDocument.jsx": () => import("./assets/MyDocument-BoC2A6m5.js"),
+		"./Pages/Admin/Component/Readable.jsx": () => import("./assets/Readable-CwnZ2rvi.js"),
+		"./Pages/Admin/Component/Sidebar.jsx": () => import("./assets/Sidebar-Cxf0OixC.js").then((n) => n.n),
+		"./Pages/Admin/Dashboard/Index.jsx": () => import("./assets/Index-BWjXQLvt.js"),
+		"./Pages/Auth/ConfirmPassword.jsx": () => import("./assets/ConfirmPassword-qvzR6Ft2.js"),
+		"./Pages/Auth/ForgotPassword.jsx": () => import("./assets/ForgotPassword-T1aKDhPo.js"),
+		"./Pages/Auth/Login.jsx": () => import("./assets/Login-5-yt3Rp_.js"),
+		"./Pages/Auth/Register.jsx": () => import("./assets/Register-Cz7233_8.js"),
+		"./Pages/Auth/ResetPassword.jsx": () => import("./assets/ResetPassword-DhvBKLqm.js"),
+		"./Pages/Auth/VerifyEmail.jsx": () => import("./assets/VerifyEmail-C3QOOyiU.js"),
+		"./Pages/CareerPage/CreateCareer.jsx": () => import("./assets/CreateCareer-DDkIM6HK.js"),
+		"./Pages/CareerPage/EditCareer.jsx": () => import("./assets/EditCareer-DNs82ukU.js"),
+		"./Pages/CareerPage/IndexCareer.jsx": () => import("./assets/IndexCareer-J3kkaw1S.js"),
+		"./Pages/CareerPage/ShowEmployeCareer.jsx": () => import("./assets/ShowEmployeCareer-C2L6v-1_.js"),
+		"./Pages/Dashboard.jsx": () => import("./assets/Dashboard-Bh1wCHmI.js"),
+		"./Pages/EmployePages/CreateEmploye.jsx": () => import("./assets/CreateEmploye-Vh2lyhcQ.js"),
+		"./Pages/EmployePages/EditEmploye.jsx": () => import("./assets/EditEmploye-D5gE2afP.js"),
+		"./Pages/EmployePages/IndexEmploye.jsx": () => import("./assets/IndexEmploye-BrawDwL1.js"),
+		"./Pages/EmployePages/PrintEmploye.jsx": () => import("./assets/PrintEmploye-D2IgsqcV.js"),
+		"./Pages/EmployePages/ShowEmploye.jsx": () => import("./assets/ShowEmploye-CsUPjd8I.js"),
+		"./Pages/PGJ_Kontrak/CreateKontrak.jsx": () => import("./assets/CreateKontrak-YNg8GZiE.js"),
+		"./Pages/PGJ_Kontrak/EditKontrak.jsx": () => import("./assets/EditKontrak-WD4iW7Q3.js"),
+		"./Pages/PGJ_Kontrak/IndexKontrak.jsx": () => import("./assets/IndexKontrak-DNA629Ac.js"),
+		"./Pages/PGJ_Kontrak/ShowKontrak.jsx": () => import("./assets/ShowKontrak-XfyWUgUx.js"),
+		"./Pages/Profile/Edit.jsx": () => import("./assets/Edit-DB9Gd0fa.js"),
+		"./Pages/Profile/Partials/DeleteUserForm.jsx": () => import("./assets/DeleteUserForm-DtTlTxCL.js"),
+		"./Pages/Profile/Partials/UpdatePasswordForm.jsx": () => import("./assets/UpdatePasswordForm-DV7vNvym.js"),
+		"./Pages/Profile/Partials/UpdateProfileInformationForm.jsx": () => import("./assets/UpdateProfileInformationForm-DdAEdHFI.js"),
+		"./Pages/SlipGajiPages/CreateSlip.jsx": () => import("./assets/CreateSlip-haSrzMXW.js"),
+		"./Pages/SlipGajiPages/EditSlip.jsx": () => import("./assets/EditSlip-BURD2VpI.js"),
+		"./Pages/SlipGajiPages/ExportSlip.jsx": () => import("./assets/ExportSlip-D4bCUrf4.js"),
+		"./Pages/SlipGajiPages/IndexSlip.jsx": () => import("./assets/IndexSlip-BHctW4a-.js"),
+		"./Pages/Welcome.jsx": () => import("./assets/Welcome-CZ2bSN-S.js")
 	})),
 	setup: ({ App, props }) => {
 		global.route = (name, params, absolute) => B(name, params, absolute, {
@@ -729,5 +727,4 @@ createServer((page) => createInertiaApp({
 		return /* @__PURE__ */ jsx(App, { ...props });
 	}
 }));
-//#endregion
 export {};

@@ -1,9 +1,9 @@
 # Direktori dan file yang diabaikan
 vendor/
 node_modules/
-build/
+build/*
 dist/
-bootstrap/ssr/assets/*
+bootstrap/ssr/*
 .cache/
 .env
 .env.local
@@ -30,5 +30,8 @@ Thumbs.db
 
 
 public/build.zip
+stubs
 
 .phpunit.result.cache
+bootstrap/ssr/ssr-manifest.json
+bootstrap/ssr/ssr.js
