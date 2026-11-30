@@ -36,7 +36,7 @@ class HandleInertiaRequests extends Middleware
         if (Auth::user()) {
             $authUser = Auth::user()->id;
             $user = User::where('id', $authUser)->firstOrFail();
-        }else{
+        } else {
             $user = $request->user();
         }
         return [
@@ -44,16 +44,16 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 // $authUser = Auth::user() ? Auth::user()->id : "",
                 'user' => $user,
-                
+
             ],
-            'newCount' => TempUsers::class::where('status', '0')->count(),
+            'newCount' => TempUsers::where('status', '0')->count(),
             'api_key' => config('app.private_api_key'),
-            'ziggy' => fn () => [
+            'ziggy' => fn() => [
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
             ],
-             'flash' => [
-                'message' => fn () => $request->session()->get('message')
+            'flash' => [
+                'message' => fn() => $request->session()->get('message')
             ],
         ];
     }

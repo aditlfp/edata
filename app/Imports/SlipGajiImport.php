@@ -83,7 +83,7 @@ class SlipGajiImport implements ToModel, WithHeadingRow, WithBatchInserts, WithC
                 'tj_jabatan' => (int) $row['jabatan'],
                 'tj_kehadiran' => (int) $row['kehadiran'],
                 'tj_kinerja' => (int) $row['kinerja'],
-                'tj_lain' => (int) $row['lain_lain'],
+                'tj_lain' => (int) $row['tj_lain'],
                 'bpjs' => (int) $row['bpjs'],
                 'pinjaman' => (int) $row['pinjaman'],
                 'absen' => (int) $row['absen'],
