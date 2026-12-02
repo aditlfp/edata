@@ -51,7 +51,7 @@ class SlipGajiController extends Controller
         return Inertia::render('SlipGajiPages/IndexSlip', compact('currentMonth', 'latestMonth', 'employe', 'mitra', 'divisi'))->withViewData(['defer' => true]);
     }
 
-    /**
+     /**
      * Show the form for creating a new resource.
      */
     public function create(Request $request)
@@ -62,10 +62,10 @@ class SlipGajiController extends Controller
         $client = Kerjasama::on('mysql2connection')->with('client')->where('id', $mitra)->first();
         $employe = Employe::query();
         $divisi = Divisi::on('mysql2connection')->get();
-        $user = User::where('kerjasama_id', $client->id)->get(['id', 'nama_lengkap', 'kerjasama_id']);
+        $user = User::where('kerjasama_id', $client->id)->select(['id', 'nama_lengkap', 'kerjasama_id'])->get();
         $slip = SlipGaji::where('bulan_tahun', $bulan)->whereIn('user_id', $user->pluck('id'))->get(['user_id', 'karyawan']);
 
-        $users = $employe->with(['user', 'user.divisi'])->where('client_id', $client->id)
+        $users = $employe->with(['user', 'user.divisi'])->where('client_id', $client->client_id)
             ->whereIn('name', $user->pluck('nama_lengkap')->toArray())
             ->orderBy("numbers", 'asc')
             ->orderBy("date_real", 'asc')
@@ -78,6 +78,8 @@ class SlipGajiController extends Controller
         // ->whereIn('nama_lengkap', $employe->pluck('name')->toArray())
         // ->whereNotIn('id', $slip->pluck('user_id')->toArray())
         // ->get();
+        
+       
         $absensi = Absensi::on('mysql2connection')->where('kerjasama_id', $mitra)->whereYear('tanggal_absen', $bulanFormat->year)->whereMonth('tanggal_absen', $bulanFormat->month)->get();
         $message = $users->isEmpty()
             ? "Semua karyawan di mitra {$client->client->name} sudah memiliki slip gaji bulan {$bulanFormat->translatedFormat('F Y')}."
